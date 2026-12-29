@@ -1,0 +1,1 @@
+{ "name": "workup", "private": true, "type": "module", "scripts": { "test": "node --test tests/logic.test.mjs tests/figures.test.mjs", "start": "python -m http.server 8080 --directory app" } }
