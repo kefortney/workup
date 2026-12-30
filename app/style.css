@@ -29,7 +29,7 @@ details.card { padding: 6px 16px; } details.card[open] { padding-bottom: 14px; }
 .dots { display: flex; align-items: center; gap: 8px; } .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--main); } .dots .on { background: var(--main); }
 .chips { display: flex; gap: 6px; } .chips button { flex: 1; padding: 0 2px; min-width: 0; font-size: 16px; } .chips [aria-pressed=true] { background: var(--main); color: #fff; }
 nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
-nav button { flex: 1; max-width: 130px; background: none; color: var(--dim); font-size: 15px; padding: 10px 4px; } nav [aria-current=page] { color: var(--ink); font-weight: 700; box-shadow: inset 0 3px var(--main); border-radius: 0; }
+nav button { flex: 1; min-width: 0; max-width: 110px; background: none; color: var(--dim); font-size: 14px; padding: 10px 2px; } nav [aria-current=page] { color: var(--ink); font-weight: 700; box-shadow: inset 0 3px var(--main); border-radius: 0; }
 .insession nav { display: none; } .insession #app { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 .top { display: flex; justify-content: space-between; align-items: center; } .top .quiet { padding: 10px 0; } progress { width: 100%; height: 6px; accent-color: var(--main); }
 .step { padding-top: 14px; } .back { padding: 0; } .huge { font-size: 64px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; margin: 8px 0; overflow-wrap: anywhere; }
@@ -47,5 +47,9 @@ table { width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; } th, 
 .fig polyline, .fig line, .fig .arrow, .fig circle.prop { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .fig .limb { stroke: var(--ink); stroke-width: 6; } .fig .halo { stroke: var(--halo, var(--page)); stroke-width: 9.5; } .card .fig { --halo: var(--card); } .fig .far { stroke: var(--axis); stroke-width: 6; } .fig .torso { stroke: var(--ink); stroke-width: 11; } .fig .wide { stroke-width: 22; } .fig .head { fill: var(--ink); stroke: none; }
 .fig .prop { stroke: var(--prop); stroke-width: 4; } .fig .floor { stroke: var(--line); stroke-width: 2; } .fig .bell { fill: var(--s1); stroke: var(--page); stroke-width: 1; } .fig .handle { stroke: var(--s1); stroke-width: 2.5; } .fig .arrow { stroke: var(--s1); stroke-width: 3; }
+.ex { border-top: 1px solid var(--line); } h2 + .ex, .lbl + .ex { border-top: 0; } .ex > summary { min-height: 68px; gap: 12px; padding: 6px 0; } .ex > summary::before { order: 3; width: auto; margin-left: auto; color: var(--dim); } .ex > summary b, .ex > summary small { display: block; } .ex > summary small { font-weight: 400; }
+.thumb { flex: none; width: 66px; height: 54px; margin: 0; } .thumb svg { max-height: 54px; }
+.weekpick { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .weekpick div { flex: 1; text-align: center; } .weekpick h1 { margin: 0; } .weekpick button { width: 60px; font-size: 24px; } .weekpick button:disabled { opacity: .35; } .chips + .chips { margin-top: 8px; } .chips + .card { margin-top: 14px; }
+tr.now td { font-weight: 700; }
 .form { margin: 0 0 10px; padding-left: 20px; } .form li { margin-bottom: 4px; }
 :root { --prop: #a9b4c2; } @media (prefers-color-scheme: dark) { :root { --prop: #5d6875; } }

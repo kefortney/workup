@@ -316,6 +316,7 @@ If baseline starts late, use the days you have. If you are still waiting for you
 | Screen | Must have |
 |---|---|
 | **Today** | One session, its minutes, and Full / Short / Minimum buttons. Blood pressure check first. |
+| **Plan** | Every exercise in Core A, B and C for any week: sets, reps, weight, diagram and form tips. Viewable any time. |
 | **Session** | One exercise at a time: target weight, reps, tempo. Last values prefilled, one tap per set, plus/minus buttons, rest timer, lifting limit. **Swap** and **turn off** on every exercise. |
 | **Row** | Timer with easy/brisk cues, target strokes per 30 seconds, and a 30-second count helper. |
 | **Finish** | Reps left, effort 0-10, and "How did it feel?" on a 1-5 scale. |

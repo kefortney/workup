@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../app/logic.js';
-import { WEEKS } from '../app/plan.js';
+import { WEEKS, DEFAULT_START, DEFAULT_LIMITS } from '../app/plan.js';
 
 const day = (w, d = 0) => L.addDays('2027-01-04', (w - 1) * 7 + d);
 const wk = (n) => L.weekInfo(L.freshState(), day(n));
@@ -104,4 +104,29 @@ test('two missed sessions trigger a short welcome back', () => {
 test('a ride stands in for Core B from week 15', () => {
   const s = L.freshState(); s.activities.push({ date: day(14), kind: 'ride', min: 40 }, { date: day(15), kind: 'ride', min: 40 });
   assert.equal(L.weekStatus(s, day(14)).count, 0); assert.equal(L.weekStatus(s, day(15)).count, 1);
+});
+test('plan screen lists every exercise once with all its sets', () => {
+  const s = L.freshState(); const list = (n, t) => L.outline(L.buildSteps(s, t, 'full', L.planWeek(s, n, '2026-12-29'))).filter((x) => x.k === 'lifts').map((g) => g.items.map((x) => [x.id, x.sets.length]));
+  assert.deepEqual(list(1, 'A'), [[['squat', 2], ['flat', 2]], [['row', 2], ['rdl', 1]], [['plank', 1]]]);
+  assert.deepEqual(list(4, 'B'), [[['incline', 1]], [['row', 2]], [['legpress', 1]], [['bug', 1]], [['rdl', 1]]]);
+  assert.equal(L.planWeek(s, 3, '2026-12-29').start, day(3)); assert.equal(L.planWeek(s, 4, day(2)).light, true);
+});
+test('skipped rowing and wall-sit time is not credited', () => {
+  const segs = [{ sec: 180, kind: '' }, { sec: 60, kind: 'brisk' }, { sec: 120, kind: '' }];
+  assert.deepEqual(L.rowDone(segs, L.segTimes(segs, 360e3)), { min: 6, brisk: 1 });
+  assert.deepEqual(L.rowDone(segs, L.segTimes(segs, 360e3, { 0: 60, 1: 0 })), { min: 3, brisk: 0 });
+  const wall = [{ sec: 10, kind: 'rest' }, { sec: 30, kind: 'hold' }, { sec: 120, kind: 'rest' }, { sec: 30, kind: 'hold' }];
+  assert.deepEqual(L.wallDone(wall, L.segTimes(wall, 190e3, { 1: 0, 3: 20 })), { sec: 20, holds: 0 });
+  assert.deepEqual(L.wallDone(wall, L.segTimes(wall, 100e3)), { sec: 30, holds: 1 });
+});
+test('removing a session restores targets unless a later one built on them', () => {
+  const s = L.freshState(); const old = { ...L.freshTarget('row'), reps: 11 };
+  s.targets = { row: { ...old, reps: 13 }, squat: { ...L.freshTarget('squat'), reps: 11 } };
+  s.sessions = [{ sets: [{ id: 'row' }], undo: { row: null, squat: null } }, { sets: [{ id: 'onearm' }], undo: { row: old } }];
+  const two = structuredClone(s);
+  assert.equal(L.removeSession(s, 1), true); assert.equal(s.targets.row.reps, 11);
+  assert.equal(L.removeSession(two, 0), false); assert.equal(two.targets.row.reps, 13); assert.equal(two.targets.squat, undefined);
+});
+test('defaults come from plan.js', () => {
+  assert.equal(L.freshState().settings.start, DEFAULT_START); assert.deepEqual(L.freshState().settings.limits, DEFAULT_LIMITS); assert.notEqual(L.freshState().settings.limits, DEFAULT_LIMITS);
 });

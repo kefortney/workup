@@ -115,4 +115,10 @@ export function figure(id) {
   return `<figure class="fig"><svg viewBox="0 0 ${two ? 290 : 145} 118" role="img" aria-label="${g.poses.map((p) => p.label).join(', then ')}">${g.poses.map((p, i) => `<g transform="translate(${i * 145} 0)"><line class="floor" x1="4" x2="138" y1="114" y2="114"/>${p.props}${typeof p.pose === 'string' ? p.pose : person(p.pose)}</g>`).join('')}</svg>
     <figcaption>${g.poses.map((p, i) => `<span>${two ? `<b>${i + 1}</b> ` : ''}${p.label}</span>`).join('')}</figcaption></figure>`;
 }
+// Small picture for lists: the working position only.
+export function thumb(id) {
+  const g = FIGURES[id]; if (!g) return '<span class="thumb"></span>';
+  const p = g.poses[g.poses.length - 1];
+  return `<span class="thumb fig"><svg viewBox="0 0 145 118" aria-hidden="true"><line class="floor" x1="4" x2="138" y1="114" y2="114"/>${p.props}${typeof p.pose === 'string' ? p.pose : person(p.pose)}</svg></span>`;
+}
 export const formNotes = (id) => { const g = FIGURES[id]; return g ? `<ul class="form">${g.form.map((x) => `<li>${x}</li>`).join('')}<li><b>Avoid:</b> ${g.avoid.charAt(0).toLowerCase()}${g.avoid.slice(1)}</li></ul>${g.note ? `<p class="muted">${g.note}</p>` : ''}` : ''; };

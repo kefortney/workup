@@ -9,6 +9,8 @@ A 12-week home workout plan and a private, offline phone app to follow it.
 - `app/figures.js`: exercise diagrams and form tips
 - `app/logic.js`: progression, scheduling and blood pressure rules
 
+The Plan tab lists every exercise in each session, for any week, with diagrams. Progress > History shows past entries and removes mistakes.
+
 Entries are stored only in the phone's browser. Use Settings > Back up to save a copy. **Do not commit backups or personal readings.**
 
 ## Try it on a computer

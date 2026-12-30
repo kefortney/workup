@@ -1,5 +1,5 @@
 // Pure rules: no DOM, no storage. Tested in tests/logic.test.mjs
-import { WEEKS, EXERCISES, FULL, SHORT, MINIMUM, PT_SLOT, BONUS } from './plan.js';
+import { WEEKS, EXERCISES, FULL, SHORT, MINIMUM, PT_SLOT, BONUS, DEFAULT_START, DEFAULT_LIMITS } from './plan.js';
 
 // ---------- dates (local, YYYY-MM-DD) ----------
 export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -271,6 +271,59 @@ export function estimate(steps) {
   return Math.round((steps.reduce((t, s) => t + stepSeconds(s), 0) + sets * 50 + Math.max(0, sets - 1) * 60) / 60);
 }
 
+// ---------- plan screen ----------
+// Week n of the plan as it stands now, for looking ahead or back.
+export function planWeek(state, n, today) {
+  const now = weekInfo(state, today);
+  if (n === now.n) return now;
+  const start = addDays(monday(state.settings.start), (n - 1 + (state.shift || 0)) * 7);
+  const w = WEEKS[n > 12 ? 4 : n - 1];
+  return { n, ...w, light: w.level === 0, start, end: addDays(start, 6) };
+}
+// Steps grouped for reading: each run of lifts becomes groups of exercises done in turn.
+export function outline(steps) {
+  const out = [];
+  for (let i = 0; i < steps.length; i++) {
+    if (steps[i].k !== 'set') { out.push(steps[i]); continue; }
+    const run = []; while (steps[i] && steps[i].k === 'set') run.push(steps[i++]);
+    i--;
+    const last = {}; run.forEach((s, j) => { last[s.id] = j; });
+    let group = null; let end = -1;
+    run.forEach((s, j) => {
+      if (j > end) { group = { k: 'lifts', items: [] }; out.push(group); }
+      end = Math.max(end, last[s.id]);
+      const it = group.items.find((x) => x.id === s.id);
+      if (it) it.sets.push(s); else group.items.push({ id: s.id, sets: [s] });
+    });
+  }
+  return out;
+}
+
+// ---------- what was really done ----------
+// Seconds done in each part of a timer. done holds the true seconds for parts that were skipped.
+export function segTimes(segs, ms, done = {}) {
+  let t = ms / 1000;
+  return segs.map((g, i) => { const u = Math.min(g.sec, Math.max(0, t)); t -= g.sec; return done[i] ?? u; });
+}
+export const rowDone = (segs, times) => ({
+  min: Math.round(segs.reduce((a, g, i) => a + (g.kind === 'rest' ? 0 : times[i]), 0) / 60),
+  brisk: segs.filter((g, i) => g.kind === 'brisk' && times[i] >= g.sec - 1).length,
+});
+export function wallDone(segs, times) {
+  const holds = segs.map((g, i) => ({ g, u: times[i] })).filter((x) => x.g.kind === 'hold');
+  return { sec: Math.round(Math.max(0, ...holds.map((x) => x.u))), holds: holds.filter((x) => x.u >= x.g.sec - 1).length };
+}
+// Removes a session and puts back the targets it changed, unless a later session already built on them.
+export function removeSession(state, i) {
+  const [s] = state.sessions.splice(i, 1); let restored = true;
+  for (const [k, t0] of Object.entries(s.undo || {})) {
+    if (state.sessions.slice(i).some((x) => (x.sets || []).some((z) => keyOf(z.id) === k))) restored = false;
+    else if (t0) state.targets[k] = t0; else delete state.targets[k];
+  }
+  if (s.bonusUp) state.bonusStep = Math.max(0, state.bonusStep - 1);
+  return restored;
+}
+
 // ---------- equipment check ----------
 export function equipmentCheck(state, today) {
   const from = addDays(state.settings.start, (4 + (state.shift || 0)) * 7);
@@ -292,7 +345,7 @@ export function equipmentCheck(state, today) {
 }
 
 export function freshState() {
-  return { v: 1, settings: { start: '2027-01-04', days: { A: 1, B: 3, C: 5 }, time: '06:30', where: '', backup: '', owned: [10, 15, 20, 30, 45], legpress: true,
-    wallsit: false, brisk: false, clear: { overhead: false, incline: true, chest: false, rowing: true }, mode: {}, pt: [], limits: { stopS: 180, stopD: 110, easyS: 160, easyD: 100, lowS: 100 } },
+  return { v: 1, settings: { start: DEFAULT_START, days: { A: 1, B: 3, C: 5 }, time: '06:30', where: '', backup: '', owned: [10, 15, 20, 30, 45], legpress: true,
+    wallsit: false, brisk: false, clear: { overhead: false, incline: true, chest: false, rowing: true }, mode: {}, pt: [], limits: { ...DEFAULT_LIMITS } },
   sessions: [], activities: [], bp: [], body: [], ptLog: [], targets: {}, bonusStep: 0, shift: 0, lightUntil: null, draft: null };
 }

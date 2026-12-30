@@ -1,6 +1,7 @@
 // The 12-week plan as data. Change numbers here; the app follows.
 // Source: docs/Three month home workout plan.md
 
+// Defaults for a new install. On a phone already in use, change these in Settings.
 export const DEFAULT_START = '2027-01-04'; // a Monday
 
 // sec = wall-sit hold, ab / c = main row minutes, cSegs = [minutes, isBrisk] pieces for Row C
